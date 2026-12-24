@@ -151,7 +151,7 @@ function buildMaidan(scene, low) {
   for (let i = 0; i < 190; i++) { const a = i / 190 * TAU, e = R(1.06, 1.15), x = Math.sin(a) * RX * e, z = CZ + Math.cos(a) * RZ * e; if (vn(a * 3.1 + 2, 4) < .25 || rnd() > .8 * keepN || W.tents.some(t => Math.hypot(t[0] - x, t[1] - z) < 6) || Math.hypot(x - 24.6, z - 8.6) < 5.4 || Math.hypot(x + 26.6, z + 5) < 1.8 || Math.hypot(x - 27.4, z + 3.6) < 1.8 || Math.hypot(x + 23, z - 14.2) < 1.8) continue; fan(x, groundY(x, z), z, false, Math.atan2(-x, CZ - z)); }
   done(W); { const t = document.createElement('canvas'); t.width = SK.width; t.height = SK.height; const x = t.getContext('2d'); x.filter = 'blur(1.4px)'; x.drawImage(SK, 0, 0); sk.drawImage(t, 0, 0); st.needsUpdate = true; }
   W.SK = SK; W.heightAt = () => 99; W.backH = W.frontH = 0; W.sideH = [[], []];
-  W.FP = [[8.5, -34.5], [-14, -31.5], [21, -15], [-21.5, -13], [18, 5.5], [-15, 10.5], [15, -26]]; W.big = true;
+  W.FP = [[11, -36.5], [-14.5, -34.5], [22.8, -18], [-23.2, -13], [18.5, 8], [-15.5, 13.5], [8.5, -14.5]]; W.big = true;
   // बड़ा मैदान: घास गेंद को धीमा करती है, दो-तीन रन के मौक़े
-  W.k = { sp: .95, fast: 1, hold: 1.15, tgt: 1.35, def: 1.25, run: 1.42 }; return W;
+  W.k = { sp: .95, fast: .76, hold: 1.2, tgt: 1.35, def: 1.25, thr: 9, fr: 5, gr: .84 }; return W;
 }

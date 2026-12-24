@@ -90,5 +90,5 @@ function buildTurf(scene, low) {
   W.heightAt = () => 99; W.backH = W.frontH = TOP; W.sideH = [[], []];
   W.FP = [[4.8, -23.5], [-5.6, -22], [9.8, -11.5], [-10, -10.5], [9.4, -1.5], [-9.4, 1], [11.3, -20]];
   // छोटा मैदान: गेंद थोड़ी धीमी, फ़ील्डर चुस्त, लक्ष्य बड़ा
-  W.k = { sp: .87, fast: 1.1, hold: 1.2, tgt: 1.4, def: 1 }; return W;
+  W.k = { sp: .87, fast: 1.1, hold: 1.2, tgt: 1.4, def: 1, thr: 9.5 }; return W;
 }

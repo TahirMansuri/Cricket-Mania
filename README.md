@@ -37,7 +37,7 @@ To give the game its own link with GitHub Pages: **Settings > Pages > Deploy fro
 | --- | --- | --- | --- |
 | Six | Wall on the full | Net on the full | Over the rope on the full |
 | Four | Wall after a bounce | Net after a bounce | Over the rope after a bounce |
-| Out | Over the roof, caught, bowled | Caught (also off the top net), bowled | Caught, bowled |
+| Out | Over the roof, caught, bowled, run out | Caught (also off the top net), bowled, run out | Caught, bowled, run out |
 
 An innings is 2 overs or 3 wickets.
 
