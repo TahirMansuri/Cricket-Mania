@@ -14,7 +14,7 @@ To give the game its own link with GitHub Pages: **Settings > Pages > Deploy fro
 
 ## Features
 
-- **Three themes:** the street (a school, houses, windows that break), a night turf with floodlights and nets, and an open village ground in the morning sun with a boundary rope.
+- **Three themes:** the street (a school, houses, windows that break), a night turf with floodlights and nets, and a dry village ground in the morning sun with a chalk boundary, parked bikes and ploughed fields.
 - **Three modes:** full match, batting only, bowling only.
 - **Three levels:** Normal, Medium, High. Each level keeps its own match number.
 - **15 batting shots.** The angle of the swipe is the angle of the shot.
