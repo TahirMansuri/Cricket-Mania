@@ -50,6 +50,7 @@ An innings is 2 overs or 3 wickets.
 | `people.js`, `men.js`, `*.webp` | Players: skeleton and poses, models, clothes |
 | `world.js`, `turf.js`, `maidan.js` | The three themes |
 | `voice-*.js`, `crowd.js` | Commentary and crowd sound |
+| `music.js` | Menu music, an original tune made by `tools/voice/music.py` |
 | `tools/` | Scripts that made the models and voices. The game does not need them. |
 
 ## Credits
