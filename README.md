@@ -2,7 +2,7 @@
 
 A 3D cricket game that runs in the browser on phones and computers, with nothing to install. Bat, bowl and listen to commentary in Marathi, Hindi or English.
 
-गल्लीत किंवा टर्फवर खेळा: आधी गोलंदाजी, मग फलंदाजी, दोन-दोन षटकं.
+गल्लीत, टर्फवर किंवा मोकळ्या मैदानात खेळा: आधी गोलंदाजी, मग फलंदाजी, दोन-दोन षटकं.
 
 By **Tahir Husen Najir Mansuri**, Shahada, Nandurbar district, Maharashtra.
 
@@ -14,7 +14,7 @@ To give the game its own link with GitHub Pages: **Settings > Pages > Deploy fro
 
 ## Features
 
-- **Two themes:** the street (a school, houses, windows that break) and a night turf with floodlights and nets.
+- **Three themes:** the street (a school, houses, windows that break), a night turf with floodlights and nets, and an open village ground in the morning sun with a boundary rope.
 - **Three modes:** full match, batting only, bowling only.
 - **Three levels:** Normal, Medium, High. Each level keeps its own match number.
 - **15 batting shots.** The angle of the swipe is the angle of the shot.
@@ -33,11 +33,11 @@ To give the game its own link with GitHub Pages: **Settings > Pages > Deploy fro
 
 ## Rules
 
-| | Street | Turf |
-| --- | --- | --- |
-| Six | Wall on the full | Net on the full |
-| Four | Wall after a bounce | Net after a bounce |
-| Out | Over the roof, caught, bowled | Caught (also off the top net), bowled |
+| | Street | Turf | Ground |
+| --- | --- | --- | --- |
+| Six | Wall on the full | Net on the full | Over the rope on the full |
+| Four | Wall after a bounce | Net after a bounce | Over the rope after a bounce |
+| Out | Over the roof, caught, bowled | Caught (also off the top net), bowled | Caught, bowled |
 
 An innings is 2 overs or 3 wickets.
 
@@ -48,7 +48,7 @@ An innings is 2 overs or 3 wickets.
 | `index.html` | Page, styles, menus |
 | `game.js` | Rules, shots, bowling, camera, sound, commentary |
 | `people.js`, `men.js`, `*.webp` | Players: skeleton and poses, models, clothes |
-| `world.js`, `turf.js` | The two themes |
+| `world.js`, `turf.js`, `maidan.js` | The three themes |
 | `voice-*.js`, `crowd.js` | Commentary and crowd sound |
 | `tools/` | Scripts that made the models and voices. The game does not need them. |
 
