@@ -4,7 +4,7 @@
 function buildMaidan(scene, low) {
   const T = THREE, V = T.Vector3; let seed = 41; const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, R = (a, b) => a + (b - a) * rnd(), pick = a => a[rnd() * a.length | 0], TAU = Math.PI * 2;
   const CZ = -9.5, RX = 26, RZ = 31, W = { X: 60, ZF: -48, ZB: 30, top: 0, windows: [], houses: [], signs: [], uT: { value: 0 }, dust: '#c09468' }, std = ({ roughness, ...o }) => new T.MeshLambertMaterial(o), el = (x, z, k = 1) => Math.hypot(x / (RX * k), (z - CZ) / (RZ * k));
-  W.inside = (x, z) => el(x, z) < 1; const SUN = new V(-.60, .62, -.50).normalize();
+  W.oval = [RX, RZ, CZ]; W.inside = (x, z) => el(x, z) < 1; const SUN = new V(-.60, .62, -.50).normalize();
   const NOISE = `float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+1.),f.x),f.y);}`;
   // JS में वही शोर, ज़मीन की ऊँचाई के लिए
   const h2 = (a, b) => { let t = Math.imul(a * 374761393 + b * 668265263 | 0, 1274126177); t ^= t >>> 13; return ((Math.imul(t, 1103515245) ^ t >>> 16) >>> 0) / 4294967296; }, vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return (h2(i, j) * (1 - f) + h2(i + 1, j) * f) * (1 - g) + (h2(i, j + 1) * (1 - f) + h2(i + 1, j + 1) * f) * g; }, sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
