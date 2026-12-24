@@ -7,3 +7,7 @@ tools/model/mo/
 tools/model/fonts/
 tools/voice/st/
 tools/voice/kokoro-multi-lang-v1_0/
+android/build/
+*.jks
+*.apk
+*.idsig

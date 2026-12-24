@@ -1,0 +1,97 @@
+package com.tahirmansuri.cricketmania;
+
+import android.app.Activity;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.webkit.ValueCallback;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+
+/** Shows the game, which is packed inside the app, in a full-screen WebView. Nothing is loaded from the internet. */
+public class MainActivity extends Activity {
+  private static final String HOST = "appassets.androidplatform.net";
+  private WebView web;
+
+  @Override protected void onCreate(Bundle state) {
+    super.onCreate(state);
+    requestWindowFeature(Window.FEATURE_NO_TITLE);
+    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
+    setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
+    useCutout();
+    web = new WebView(this);
+    web.setBackgroundColor(0xFFF0B767);
+    web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+    web.setVerticalScrollBarEnabled(false);
+    web.setHorizontalScrollBarEnabled(false);
+    WebSettings s = web.getSettings();
+    s.setJavaScriptEnabled(true);
+    s.setDomStorageEnabled(true);
+    s.setMediaPlaybackRequiresUserGesture(false);
+    s.setAllowFileAccess(false);
+    s.setAllowContentAccess(false);
+    s.setTextZoom(100);
+    web.setWebViewClient(new Client());
+    setContentView(web);
+    hideBars();
+    web.loadUrl("https://" + HOST + "/index.html");
+  }
+
+  /** Lets the picture run up to the edge beside a camera hole (the field is newer than the SDK this is compiled with). */
+  private void useCutout() {
+    if (Build.VERSION.SDK_INT < 28) return;
+    try {
+      WindowManager.LayoutParams p = getWindow().getAttributes();
+      p.getClass().getField("layoutInDisplayCutoutMode").setInt(p, 1);
+      getWindow().setAttributes(p);
+    } catch (Exception e) { /* the bars stay black beside the camera */ }
+  }
+
+  private void hideBars() {
+    getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+  }
+
+  @Override public void onWindowFocusChanged(boolean has) { super.onWindowFocusChanged(has); if (has) hideBars(); }
+  @Override protected void onPause() { web.evaluateJavascript("window.appEvent&&appEvent('hide')", null); web.onPause(); super.onPause(); }
+  @Override protected void onResume() { super.onResume(); web.onResume(); web.evaluateJavascript("window.appEvent&&appEvent('show')", null); hideBars(); }
+  @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+
+  /** Back closes what is open in the game; on the start screen it leaves the app. */
+  @Override public void onBackPressed() {
+    web.evaluateJavascript("window.appEvent?appEvent('back'):false", new ValueCallback<String>() {
+      @Override public void onReceiveValue(String used) { if (!"true".equals(used)) finish(); }
+    });
+  }
+
+  private static String type(String p) {
+    if (p.endsWith(".html")) return "text/html";
+    if (p.endsWith(".js")) return "text/javascript";
+    if (p.endsWith(".webp")) return "image/webp";
+    if (p.endsWith(".woff2")) return "font/woff2";
+    return "application/octet-stream";
+  }
+
+  private class Client extends WebViewClient {
+    @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+      Uri u = r.getUrl();
+      String path = u.getPath() == null || u.getPath().length() < 2 ? "index.html" : u.getPath().substring(1);
+      try {
+        if (!HOST.equals(u.getHost())) throw new IOException();
+        return new WebResourceResponse(type(path), path.endsWith(".js") || path.endsWith(".html") ? "utf-8" : null, getAssets().open("www/" + path));
+      } catch (IOException e) {
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
+      }
+    }
+    @SuppressWarnings("deprecation")
+    @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !HOST.equals(Uri.parse(url).getHost()); }
+  }
+}
