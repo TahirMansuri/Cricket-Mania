@@ -1,0 +1,9 @@
+__pycache__/
+node_modules/
+*.wav
+*.log
+tools/model/out/
+tools/model/mo/
+tools/model/fonts/
+tools/voice/st/
+tools/voice/kokoro-multi-lang-v1_0/
