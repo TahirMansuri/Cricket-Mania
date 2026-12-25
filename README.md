@@ -57,5 +57,6 @@ An innings is 2 overs or 3 wickets.
 
 - [Three.js](https://threejs.org), MIT
 - Player models based on [MakeHuman](http://www.makehumancommunity.org) assets, CC0
-- Commentary voices generated with [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0) and [Supertonic 3](https://github.com/supertone-inc/supertonic) (model under OpenRAIL-M). The lines are original, and no real commentator is recorded or imitated.
+- Marathi commentary voice made with [ElevenLabs](https://elevenlabs.io).
+- Hindi and English commentary voices generated with [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0) and [Supertonic 3](https://github.com/supertone-inc/supertonic) (model under OpenRAIL-M). The lines are original, and no real commentator is recorded or imitated.
 - Fonts: Baloo 2 and Kalam, SIL Open Font License
