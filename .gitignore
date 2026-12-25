@@ -11,3 +11,5 @@ android/build/
 *.jks
 *.apk
 *.idsig
+.wrangler/
+node_modules/
