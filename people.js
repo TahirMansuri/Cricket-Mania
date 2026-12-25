@@ -34,6 +34,11 @@ const People = (() => {
      set() हर हड्डी की जगह और दिशा ख़ुद निकालता है। */
   const MS = .94, Q = T.Quaternion, WHITE = [.80, .875], GLOSS = [.945, .875], bank = {}, tex = {}, geoms = {};
   const q0 = new Q(), basis = (out, y, z) => { b.copy(y).negate().normalize(); c.copy(z).addScaledVector(b, -z.dot(b)).normalize(); a.crossVectors(b, c); return out.setFromRotationMatrix(M.makeBasis(a, b, c)); };      // -y = y दिशा, +z = z दिशा
+  /* जर्सी पर टीम का नाम: तस्वीर में छपा नहीं है, यहीं लिखा जाता है। model/bake.py का spots() जगह बताता है:
+     [एक मीटर कितने पिक्सेल (दाएँ, नीचे), बीच का बिंदु], नाम ज़्यादा से ज़्यादा इतने मीटर चौड़ा */
+  const SPOT = { back: { sx: 576.5, sy: 564.6, x: 182.3, y: 113.8, w: .25, h: .062 }, front: { sx: 640.7, sy: 609.9, x: 572, y: 222.6, w: .205, h: .05 } }, raw = {};
+  const print = (keys, name, trim, edge) => { for (const k of keys) { const t = tex['c_' + k]; if (!t) continue; const im = raw[k] || (raw[k] = t.image), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'), z = im.width / 1024; x.drawImage(im, 0, 0); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+    for (const s in SPOT) { const q = SPOT[s]; x.save(); x.setTransform(q.sx * z / 1000, 0, 0, q.sy * z / 1000, q.x * z, q.y * z); let f = q.h * 1000 * 1.35; x.font = `800 ${f}px "Baloo 2","Noto Sans Devanagari",sans-serif`; f *= Math.min(1, q.w * 1000 / x.measureText(name).width); x.font = `800 ${f}px "Baloo 2","Noto Sans Devanagari",sans-serif`; if (s === 'front') { x.lineWidth = f * .2; x.strokeStyle = edge; x.strokeText(name, 0, f * .06); } x.fillStyle = s === 'front' ? '#fff' : trim; x.fillText(name, 0, f * .06); x.restore(); } t.image = c; t.needsUpdate = true; } };
   async function load(base = '', tick) {
     const names = ['s_bat', 's_f1', 's_f2', 's_f3', 's_ump', 'c_home', 'c_red1', 'c_red2', 'c_red3', 'c_civil', 'c_home1', 'c_home2', 'c_home3', 'c_redbat', 'c_ump', 'folds', 'folds_u'], L = new T.TextureLoader(); let n = 0; const done = () => tick && tick(++n / (names.length + 1));
     const [buf] = await Promise.all([Promise.resolve().then(() => { const t = atob(window.MEN), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); window.MEN = null; return u.buffer; }).then(x => (done(), x)), ...names.map(k => L.loadAsync(base + k + '.webp').then(t => { t.flipY = false; t.anisotropy = 4; if (k[0] === 'f') t.wrapS = T.RepeatWrapping; else t.colorSpace = T.SRGBColorSpace; tex[k] = t; done(); }))]);
@@ -151,5 +156,5 @@ const People = (() => {
   const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
   // [[समय, pose], ...] के बीच का pose
   const keys = (list, t) => { if (t <= list[0][0]) return list[0][1]; for (let i = 1; i < list.length; i++) if (t < list[i][0]) return mix(list[i - 1][1], list[i][1], ease((t - list[i - 1][0]) / (list[i][0] - list[i - 1][0]))); return list[list.length - 1][1]; };
-  return { Person, POSE, mix, ease, keys, Lump, lathe, ball, load, skinMat, mat, light };
+  return { Person, POSE, mix, ease, keys, Lump, lathe, ball, load, print, skinMat, mat, light };
 })();

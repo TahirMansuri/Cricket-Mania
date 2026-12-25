@@ -1,5 +1,5 @@
 # असली इंसानी मॉडल तैयार करता है: MakeHuman (CC0) का शरीर + कपड़े + बाल -> खेल के लिए छोटी फ़ाइलें
-# चलाना: python3 -I bake.py <humanforge/assets/human> <out> <fonts>
+# चलाना: python3 -I bake.py <humanforge/assets/human> <out>
 import sys,json,gzip,struct,os
 import numpy as np, cv2
 from PIL import Image,ImageDraw,ImageFont
@@ -182,7 +182,7 @@ def cloth(kit,name):
       d=Y-(hem+(top-hem)*.63)-X*.35+o;s=np.clip((t-np.abs(d))*1100,0,1)*(ax<.2)*(nn[...,2]>-.05);col=col*(1-s[...,None])+q*s[...,None]
     orig=((CL[...,0]>.7)&(CL[...,2]<.4)|(lum<.27))&(yy<.4)&~((ax<.1)&(nn[...,2]>.3)&(Y<hem+(top-hem)*.86)&(Y>hem+.02));o2=np.clip(cv2.GaussianBlur(orig.astype(np.float32),(0,0),2.4)*3-1,0,1);col=col*(1-o2[...,None])+b*o2[...,None]
     rib=cv2.GaussianBlur(((np.sin(np.arctan2(X,Z-.03)*170)>0)*1.).astype(np.float32),(0,0),1);col*=(1-.13*rib*o2)[...,None]          # कॉलर की धारी
-    col*=(.95+.16*(wr-.45)+.10*fine)[...,None];stamp(col,kit['name'],150,0,hem+(top-hem)*.80,.25,True,b);stamp(col,kit['num'],420,0,hem+(top-hem)*.55,.105*(.62 if len(kit['num'])<2 else 1)*1.75,True,np.ones(3),c*.7);stamp(col,kit['name'],150,0,hem+(top-hem)*.485,.2,False,np.ones(3),c*.7)
+    col*=(.95+.16*(wr-.45)+.10*fine)[...,None];stamp(col,kit['num'],420,0,hem+(top-hem)*.55,.105*(.62 if len(kit['num'])<2 else 1)*1.75,True,np.ones(3),c*.7);
     pc=np.zeros((G,G,3))+pt;sd=np.clip((.018-np.abs(nn[...,2]+.05)*.09)*400,0,1)*(nn[...,0]*sgn>.6);pc=pc*(1-sd[...,None])+hx(kit['stripe'])*sd[...,None];pc*=(1+.14*(wr-.45)+.1*fine)[...,None]
     seam=np.clip((.0011-np.abs(X-sgn*.0))*0,0,1);out=np.where(shirt[...,None],col,pc)
   out=out*np.where(shirt&(kit.get('civil') or 0)>0,1+np.clip(cav,-.3,.3)*.7,shade)[...,None]
@@ -221,13 +221,21 @@ def skin(name,mix,gain,hair,hcol,beard=0,mous=0,stub=0,shoe=None,shoes='shoes05'
   for t,f_,g_ in(('brow',f'textures/eyebrows-{hair[1]}.webp',2.4),('lash','textures/eyelashes-eyelashes01.webp',1.7)):
     bb=rd(f_,'RGBA');put(t,np.zeros_like(bb[...,:3])+(np.array([.05,.04,.035])+grey*.12*(t=='brow')),np.clip(cv2.GaussianBlur(bb[...,3],(0,0),1.5)*g_,0,1))
   put('white',np.ones((8,8,3)));im=Image.fromarray((np.clip(A,0,1)*255).astype(np.uint8));im=im if size==S else im.resize((size,size),Image.LANCZOS);im.save(f'{OUT}/s_{name}.webp',quality=88,method=6,exact=True);print('s_'+name,os.path.getsize(f'{OUT}/s_{name}.webp')//1000,'KB')
+def spots(): # नाम की जगह: कपड़े की तस्वीर में (x, y) = A * (दाएँ, नीचे) + केंद्र, मीटर से पिक्सेल
+  o={}
+  for k,back,cy in(('back',True,hem+(top-hem)*.80),('front',False,hem+(top-hem)*.485)):
+    m=shirt&ok&((nn[...,2]<-.12) if back else (nn[...,2]>.12))&(np.abs(X)<.125)&(np.abs(Y-cy)<.045);iy,ix=np.nonzero(m);a=np.stack([X[m]*(-1 if back else 1),cy-Y[m],np.ones(m.sum())],1);sol=[np.linalg.lstsq(a,q/G*OUTC,rcond=None)[0] for q in(ix,iy)];err=np.sqrt(sum((a@c-q/G*OUTC)**2 for c,q in zip(sol,(ix,iy))).mean());print(k,m.sum(),'err px',err.round(2),np.round(sol,1).tolist());o[k]=np.round(sol,2).tolist()
+  json.dump(o,open(f'{OUT}/spots.json','w'))
 if __name__=='__main__':
   
   RED=dict(main='#c8261d',trim='#ffd23f',dark='#1b2238',pants='#1f2740',stripe='#c8261d',name='टायगर्स');HOME=dict(main='#0e7c86',trim='#ffc52e',dark='#0a3f52',pants='#0b4a5e',stripe='#ffc52e',name='शहादा')
-  skin('bat',{'ya':.5,'yc':.3,'mc':.12,'ma':.08},(1.05,1.0,.93),('short02','eyebrow001'),'#15100e',stub=.75,mous=.0)
-  skin('f1',{'ya':.44,'yc':.44,'mc':.12},(1.06,1.0,.92),('short01','eyebrow010'),'#1c1512',stub=.28)
-  skin('f2',{'ya':.68,'yc':.18,'ma':.14},(1.16,1.06,.97),('short02','eyebrow001'),'#14100e',beard=.85,mous=.9,shoe='#e8e8e8')
-  skin('f3',{'ya':.42,'yc':.46,'mc':.12},(1.05,1.0,.9),('culturalibre_hair_02','eyebrow006'),'#1e1611',stub=.45,mous=.8,shoe='#e9bd62')
-  skin('ump',{'ma':.4,'mc':.4,'oc':.2},(1.08,1.0,.92),('short02','eyebrow001'),'#1b1613',mous=.95,stub=.35,shoes='shoes03',hat='#efe6d0',grey=.55)
-  umpire()
+  spots()
+  if len(sys.argv)>4:CLOTHS=1
+  else:
+   skin('bat',{'ya':.5,'yc':.3,'mc':.12,'ma':.08},(1.05,1.0,.93),('short02','eyebrow001'),'#15100e',stub=.75,mous=.0)
+   skin('f1',{'ya':.44,'yc':.44,'mc':.12},(1.06,1.0,.92),('short01','eyebrow010'),'#1c1512',stub=.28)
+   skin('f2',{'ya':.68,'yc':.18,'ma':.14},(1.16,1.06,.97),('short02','eyebrow001'),'#14100e',beard=.85,mous=.9,shoe='#e8e8e8')
+   skin('f3',{'ya':.42,'yc':.46,'mc':.12},(1.05,1.0,.9),('culturalibre_hair_02','eyebrow006'),'#1e1611',stub=.45,mous=.8,shoe='#e9bd62')
+   skin('ump',{'ma':.4,'mc':.4,'oc':.2},(1.08,1.0,.92),('short02','eyebrow001'),'#1b1613',mous=.95,stub=.35,shoes='shoes03',hat='#efe6d0',grey=.55)
+   umpire()
   for n,k in dict(home={**HOME,'num':'7'},home1={**HOME,'num':'10'},home2={**HOME,'num':'3'},home3={**HOME,'num':'22'},redbat={**RED,'num':'9'},red1={**RED,'num':'11'},red2={**RED,'num':'45'},red3={**RED,'num':'18'},civil=dict(civil=1)).items():cloth(k,n)
