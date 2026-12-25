@@ -110,7 +110,7 @@ const People = (() => {
       KN.subVectors(K, A); H3.copy(PO); basis(this.b[n1].quaternion, KN, H3).multiply(this.m.rest[n1]); KN.subVectors(E, K); basis(this.b[n2].quaternion, KN, H3).multiply(this.m.rest[n2]); return E;
     }
     set(p) {
-      this.pose = p; const g = this.g, b = this.b, m = this.m; g.position.set(this.x, this.y, this.z); g.rotation.y = this.yaw;
+      this.pose = p; const g = this.g, b = this.b, m = this.m; g.position.set(this.x, this.y, this.z); g.rotation.set(0, this.yaw, 0); /* तीनों कोण: रीप्ले quaternion से घुमाता है, सिर्फ़ y बदलने पर बाक़ी दो उलटे रह जाते थे */
       qT.setFromEuler(E.set(p.lean[0], p.twist, p.lean[1], 'YXZ')); qI.identity();
       b.Hips.quaternion.slerpQuaternions(qI, qT, .42); b.Hips.position.set(0, .03, 0).applyQuaternion(b.Hips.quaternion).add(H1.fromArray(p.hip));
       let prev = 'Hips'; for (const [n, k] of [['Spine', .6], ['Spine1', .82], ['Spine2', 1]]) { this.next(prev, n); b[n].quaternion.slerpQuaternions(qI, qT, k); prev = n; }
