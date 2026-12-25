@@ -3,7 +3,7 @@
   "short_name": "Cricket Mania",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "background_color": "#f59b3a",
   "theme_color": "#1d3436",
   "icons": [
