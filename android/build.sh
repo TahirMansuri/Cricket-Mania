@@ -16,6 +16,8 @@ R={'devanagari':'U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC
 f=''.join("@font-face{font-family:'Baloo 2';font-weight:400 800;src:url(vendor/baloo-2-%s-wght-normal.woff2) format('woff2');unicode-range:%s}@font-face{font-family:Kalam;font-weight:700;src:url(vendor/kalam-%s-700-normal.woff2) format('woff2');unicode-range:%s}"%(k,v,k,v) for k,v in R.items())
 r(r'<link rel="stylesheet" href="https://fonts\.googleapis[^>]*>','<style>'+f+'</style><script>window.APP=1</script>')
 r(r'https://cdn\.jsdelivr\.net/npm/three@0\.160\.0/build/three\.min\.js','vendor/three.min.js')
+# सिर्फ़ वेबसाइट के काम के टैग: लिंक का प्रीव्यू, होम स्क्रीन आइकन, manifest
+s=re.sub(r'<link rel="(?:canonical|manifest|icon|apple-touch-icon)"[^>]*>|<meta (?:property="og:|name="twitter:)[^>]*>','',s)
 assert not re.search(r'(src|href)="https?:',s)
 open('build/assets/www/index.html','w').write(s)
 P

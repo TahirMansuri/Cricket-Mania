@@ -6,7 +6,8 @@
 
 <p align="center"><b>3D street cricket, right in your browser.</b><br>Bat, bowl, break a window and hear all about it from two excited commentators.</p>
 
-<p align="center"><a href="https://play.cricketmania.workers.dev"><img src="https://img.shields.io/badge/▶%20PLAY%20NOW-play.cricketmania.workers.dev-d5391f?style=for-the-badge" alt="Play now at play.cricketmania.workers.dev"></a></p>
+<p align="center"><a href="https://play.cricketmania.workers.dev"><img src="https://img.shields.io/badge/▶%20PLAY%20NOW-play.cricketmania.workers.dev-d5391f?style=for-the-badge" alt="Play now at play.cricketmania.workers.dev"></a>
+<a href="https://github.com/TahirMansuri/Cricket-Mania/releases/latest/download/cricket-mania.apk"><img src="https://img.shields.io/badge/ANDROID%20APP-Download%20APK-2a8f43?style=for-the-badge&logo=android&logoColor=white" alt="Download the Android app"></a></p>
 
 <p align="center">
 <img src="https://img.shields.io/badge/3D-Three.js-1f6f73?style=for-the-badge&logo=threedotjs&logoColor=white" alt="3D with Three.js">
@@ -114,6 +115,8 @@ Sixes and wickets come back in **slow motion**.
 <p align="center"><img src="docs/h-run.png" alt="Run it yourself" height="74"></p>
 
 Just want to play? Open **[play.cricketmania.workers.dev](https://play.cricketmania.workers.dev)** on any phone or computer.
+
+**📱 Android app:** [download the APK](https://github.com/TahirMansuri/Cricket-Mania/releases/latest/download/cricket-mania.apk) and open it on a phone with Android 7 or newer. It works without internet.
 
 To run the code on your own computer:
 
