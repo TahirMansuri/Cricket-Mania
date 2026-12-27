@@ -18,6 +18,7 @@ r(r'<link rel="stylesheet" href="https://fonts\.googleapis[^>]*>','<style>'+f+'<
 r(r'https://cdn\.jsdelivr\.net/npm/three@0\.160\.0/build/three\.min\.js','vendor/three.min.js')
 # सिर्फ़ वेबसाइट के काम के टैग: लिंक का प्रीव्यू, होम स्क्रीन आइकन, manifest
 s=re.sub(r'<link rel="(?:canonical|manifest|icon|apple-touch-icon)"[^>]*>|<meta (?:property="og:|name="twitter:)[^>]*>','',s)
+r(r'(?<=<a id="apk" )href="[^"]*"','')  # ऐप के अंदर ऐप का डाउनलोड नहीं
 assert not re.search(r'(src|href)="https?:',s)
 open('build/assets/www/index.html','w').write(s)
 P
