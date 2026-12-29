@@ -2,8 +2,8 @@
 
 ## गेम का मुख्य पता cricket-mania.pages.dev (feature/36-pages-address)
 
-- README और शेयर वाले लिंक के प्रीव्यू में अब `cricket-mania.pages.dev`; पुराना `play.cricketmania.workers.dev` भी चलता रहेगा (ऐप 1.9 उसी से अपडेट लेता है, उसे बंद नहीं करना)
-- अगला ऐप अपडेट पहले नए पते से लेगा, वह न चले तो पुराने से
+- README, शेयर वाले लिंक के प्रीव्यू और ऐप के अपडेट, तीनों में अब सिर्फ़ `cricket-mania.pages.dev`
+- ऐप 1.9 में पुराना पता `play.cricketmania.workers.dev` है; जब तक फ़ोनों में 1.9 है, उसे Cloudflare में बंद नहीं करना
 
 ## मैदान में होर्डिंग (feature/35-maidan-hoarding)
 

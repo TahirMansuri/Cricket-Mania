@@ -25,8 +25,7 @@ import java.util.Collections;
 /** Shows the game, which is packed inside the app, in a full-screen WebView. The page itself never reaches the internet; Updater fetches newer game files. */
 public class MainActivity extends Activity {
   private static final String HOST = "appassets.androidplatform.net";
-  /** Asked in this order: the second only when the first cannot give a whole game. Both are fed from the same repository. */
-  private static final String[] SITES = { "https://cricket-mania.pages.dev/", "https://play.cricketmania.workers.dev/" };
+  private static final String SITE = "https://cricket-mania.pages.dev/";
   private static final long AGAIN = 6 * 3600 * 1000L;
   private WebView web;
   private Updater up;
@@ -58,7 +57,7 @@ public class MainActivity extends Activity {
     try {
       up = new Updater(new File(getNoBackupFilesDir(), "game"), new Updater.Packed() {
         @Override public InputStream open(String p) throws IOException { return getAssets().open("www/" + p); }
-      }, SITES);
+      }, SITE);
     } catch (IOException e) { throw new IllegalStateException(e); }
     load();
   }

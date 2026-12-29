@@ -59,13 +59,13 @@ class Updater {
 
   private final File dir;
   private final Packed packed;
-  private final String[] sites;
+  private final String site;
   private final Version own;
   private final Map<String, String> ownSha = new HashMap<String, String>();
   private Version now;
 
-  Updater(File dir, Packed packed, String... sites) throws IOException {
-    this.dir = dir; this.packed = packed; this.sites = sites;
+  Updater(File dir, Packed packed, String site) throws IOException {
+    this.dir = dir; this.packed = packed; this.site = site;
     own = Version.read(text(packed.open("list.txt")));
     for (Item f : own.files.values()) ownSha.put(f.sha, f.path);
     now = own;
@@ -111,36 +111,33 @@ class Updater {
 
   /** Asks the website and fetches what is new. True when a newer version is ready for the next start. Not for the main thread. */
   boolean check() {
-    for (String s : sites) try { return check(s); } catch (Exception e) { /* this address does not work: the next one */ }
-    return false;
-  }
-
-  private boolean check(String site) throws Exception {
-    Version v = Version.read(new String(fetch(site + "app/list.txt", 1 << 18), "UTF-8"));
-    if (v.shell > SHELL || v.n <= now.n || v.n == bad()) return false;
-    File next = new File(dir, "next");
-    if (next.exists()) {
-      Version w = Version.read(text(new FileInputStream(next)));
-      if (w.n == v.n && complete(w)) return true;
-    }
-    for (Item f : v.files.values()) {
-      if (has(f)) continue;
-      if (dir.getUsableSpace() < f.size * 3L) return false;
-      byte[] b = fetch(site + f.url, f.size);
-      if (b.length != f.size || !sha(b).equals(f.sha)) throw new IOException("changed");   // the website is just being changed
-      save(new File(dir, f.sha), b);
-    }
-    synchronized (this) {
-      StringBuilder s = new StringBuilder(v.n + " " + v.shell);
-      for (Item f : v.files.values()) s.append('\n').append(f.sha).append(' ').append(f.size).append(' ').append(f.path).append(' ').append(f.url);
-      write("next", s.toString());
-      Set<String> keep = new HashSet<String>();
-      for (Item f : v.files.values()) keep.add(f.sha);
-      for (Item f : now.files.values()) keep.add(f.sha);
-      String[] all = dir.list();
-      if (all != null) for (String a : all) if (a.length() == 64 && !keep.contains(a)) new File(dir, a).delete();
-    }
-    return true;
+    try {
+      Version v = Version.read(new String(fetch("app/list.txt", 1 << 18), "UTF-8"));
+      if (v.shell > SHELL || v.n <= now.n || v.n == bad()) return false;
+      File next = new File(dir, "next");
+      if (next.exists()) {
+        Version w = Version.read(text(new FileInputStream(next)));
+        if (w.n == v.n && complete(w)) return true;
+      }
+      for (Item f : v.files.values()) {
+        if (has(f)) continue;
+        if (dir.getUsableSpace() < f.size * 3L) return false;
+        byte[] b = fetch(f.url, f.size);
+        if (b.length != f.size || !sha(b).equals(f.sha)) return false;   // the website is just being changed: next time
+        save(new File(dir, f.sha), b);
+      }
+      synchronized (this) {
+        StringBuilder s = new StringBuilder(v.n + " " + v.shell);
+        for (Item f : v.files.values()) s.append('\n').append(f.sha).append(' ').append(f.size).append(' ').append(f.path).append(' ').append(f.url);
+        write("next", s.toString());
+        Set<String> keep = new HashSet<String>();
+        for (Item f : v.files.values()) keep.add(f.sha);
+        for (Item f : now.files.values()) keep.add(f.sha);
+        String[] all = dir.list();
+        if (all != null) for (String a : all) if (a.length() == 64 && !keep.contains(a)) new File(dir, a).delete();
+      }
+      return true;
+    } catch (Exception e) { return false; }
   }
 
   private boolean has(Item f) { return ownSha.containsKey(f.sha) || new File(dir, f.sha).length() == f.size && new File(dir, f.sha).exists(); }
@@ -157,8 +154,8 @@ class Updater {
     if (!t.renameTo(f)) throw new IOException("rename");
   }
 
-  private byte[] fetch(String url, int most) throws IOException {
-    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+  private byte[] fetch(String path, int most) throws IOException {
+    HttpURLConnection c = (HttpURLConnection) new URL(site + path).openConnection();
     try {
       c.setConnectTimeout(10000);
       c.setReadTimeout(20000);
