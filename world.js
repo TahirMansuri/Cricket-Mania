@@ -101,7 +101,9 @@ function buildWorld(scene, low) {
   W.wave = t => { for (const c of cloth) { const a = c.m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const y = c.base[i * 3 + 1]; a.setZ(i, Math.sin(t * 2.2 + c.p * 1.3 + y * 2.5 + c.base[i * 3] * 2) * .11 * -y); } a.needsUpdate = true; } };
 
   // पीछे की दीवार के पार मकानों की क़तार (गेंदबाज़ी करते समय सामने दिखती है)
-  still = true; [[-16.2, 2, 8.4], [-7.6, 3, 8.2], [.9, 2, 8.2], [9.3, 3, 8.2], [17.8, 2, 8.4]].forEach(([x, fl, wd]) => house(x, ZB + 4.6, Math.PI, wd, fl)); still = false; W.houses.length = 12;
+  still = true; const row = [[-16.2, 2, 8.4], [-7.6, 3, 8.2], [.9, 2, 8.2], [9.3, 3, 8.2], [17.8, 2, 8.4]].map(([x, fl, wd]) => [x, house(x, ZB + 4.6, Math.PI, wd, fl) + .7]);
+  // गेंद छोटी दीवार के ऊपर से जाए तो इन मकानों से टकराती है; छत इनकी गिनी जाती है, छोटी दीवार की नहीं
+  W.row = { z: ZB + 4.6, h: x => row.reduce((a, b) => Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a)[1] }; still = false; W.houses.length = 12;
 
   const town = new T.Mesh(L.geo(), wallM); town.castShadow = town.receiveShadow = true; scene.add(town);
 

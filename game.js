@@ -132,11 +132,16 @@ const show = m => { for (const i of ['menu', 'hud', 'end', 'won']) $(i).hidden =
 /* ---------- गेंद की चाल ---------- */
 // एक क़दम; ev में टप्पे और दीवार की ख़बर
 function fly(p, v, dt, ev) {
-  const in0 = W.inside && W.inside(p.x, p.z);
+  const in0 = W.inside && W.inside(p.x, p.z), z0 = p.z;
   v.y -= GR * dt; const k = Math.exp(-.045 * dt); v.x *= k; v.z *= k; p.addScaledVector(v, dt);
   if (p.y < BR) { p.y = BR; if (v.y < -.9) { ev.bounce = -v.y; v.y *= -.52; v.x *= .84; v.z *= .84; } else { v.y = 0; const s = Math.hypot(v.x, v.z), q = Math.max(0, s - (W.k.fr || 2.7) * dt) / (s || 1); v.x *= q; v.z *= q; } }
   if (W.top && p.y > W.top - BR) { p.y = W.top - BR; if (v.y > 0) { ev.top = v.y; v.y *= -.22; v.x *= .55; v.z *= .55; } }
   if (W.inside) { if (in0 && !W.inside(p.x, p.z)) ev.wall = true; return; }      // मैदान: रस्सी पार, गेंद रुकती नहीं
+  // गली: छोटी दीवार के पार, मकानों की क़तार तक। वहाँ दीवार पर लगे या नीचे गिरे तो 'wall', छत के ऊपर से जाए तभी 'over'
+  if (W.row && (p.z > W.ZB - BR || z0 > W.ZB - BR) && !(z0 <= W.ZB - BR && p.y <= W.backH)) {
+    if (p.z <= W.ZB - BR) { if (p.y > W.backH) return; p.z = W.ZB - BR + .01; v.z *= -.3; return; }
+    const x = Math.abs(p.x) > W.X - BR, z = p.z > W.row.z - BR; if ((x || z) && p.y > W.row.h(p.x)) { ev.over = true; return; }
+    if (z) { p.z = W.row.z - BR; v.z *= -.42; v.x *= .7; ev.wall = true; } if (x) { p.x = Math.sign(p.x) * (W.X - BR); v.x *= -.42; ev.wall = true; } if (ev.bounce) ev.wall = true; return; }
   let w = null; if (Math.abs(p.x) > W.X - BR) w = 'x'; if (p.z < W.ZF + BR || p.z > W.ZB - BR) w = 'z';
   if (w) { const h = W.heightAt(p.x, p.z); if (p.y > h) ev.over = true; else { ev.wall = true; if (w === 'x') { p.x = Math.sign(p.x) * (W.X - BR); v.x *= -.42; v.z *= .7; } else { p.z = p.z < 0 ? W.ZF + BR : W.ZB - BR; v.z *= -.42; v.x *= .7; } } }
 }
@@ -207,11 +212,11 @@ const spd = m => m.sp * W.k.fast * (mine() ? df().fast : 1);
 function field() {
   const p = G.bpos.clone(), v = G.bv.clone(), S = [], dt = 1 / 60; let b0 = 0, wall = 0, over = 0, top = 0; for (let i = 1; i < 60 * 8; i++) { const ev = {}; fly(p, v, dt, ev); S.push([p.x, p.y, p.z]); if (ev.top && !top) top = i * dt; if (ev.over) { over = i * dt; break; } if (ev.wall) { wall = i * dt; break; } if (ev.bounce && !b0) b0 = i * dt; if (Math.hypot(v.x, v.z) < .25 && p.y < .1) break; }
   const N = G.play = { b0, wall, over, top, six: wall && !b0 && !top, end: 0, runs: 0, kind: null, man: null }, endAir = b0 || wall || over || S.length * dt;
-  bowlerBeat(); let best = null; for (const m of men) { const x0 = m.p.x, z0 = m.p.z; let c = null; if (m.bowler && m.beat) continue; for (let i = 8; i * dt < endAir; i += 2) { const [x, y, z] = S[i], t = i * dt; if (y > 2.15 || y < .18) continue; const mar = spd(m) * Math.max(0, t - .24) + .55 - Math.hypot(x - x0, z - z0); if (mar > 0 && (!c || mar > c.mar)) c = { m, t, mar, x, y, z }; } if (c && (!best || c.mar > best.mar)) best = c; }
+  bowlerBeat(); let best = null; for (const m of men) { const x0 = m.p.x, z0 = m.p.z; let c = null; if (m.bowler && m.beat) continue; for (let i = 8; i * dt < endAir; i += 2) { const [x, y, z] = S[i], t = i * dt; if (y > 2.15 || y < .18 || W.row && z > W.ZB) continue; const mar = spd(m) * Math.max(0, t - .24) + .55 - Math.hypot(x - x0, z - z0); if (mar > 0 && (!c || mar > c.mar)) c = { m, t, mar, x, y, z }; } if (c && (!best || c.mar > best.mar)) best = c; }
   if (best && !N.over || best && best.t < over - .2) { const pr = best.m.keeper ? .55 : cl((.38 + best.mar * .32) * (mine() ? df().hold : 1) * W.k.hold, 0, .97) * (best.t < .5 ? .4 : best.t < .8 ? .75 : 1); if (Math.random() < pr) { Object.assign(N, { kind: safe() ? 'field' : 'catch', nout: safe(), man: best.m, end: best.t, at: best }); } else N.drop = best; }
   if (!N.kind) {
     if (N.over) { N.kind = 'roof'; N.end = over; } else if (N.six) { N.kind = 'six'; N.end = wall; }
-    else { let f = null; for (const m of men) { if (m.bowler && m.beat) continue; const late = N.drop && N.drop.m === m ? N.drop.t + .8 : 0; for (let i = 6; i < S.length; i++) { const t = i * dt; if (t < (b0 || 0) || t < late || S[i][1] > 1.1) continue; if (f && t >= f.t) break; if (Math.hypot(S[i][0] - m.p.x, S[i][2] - m.p.z) <= spd(m) * .9 * Math.max(0, t - .45) + .45) { f = { m, t, x: S[i][0], z: S[i][2], y: S[i][1] }; break; } } }
+    else { let f = null; for (const m of men) { if (m.bowler && m.beat) continue; const late = N.drop && N.drop.m === m ? N.drop.t + .8 : 0; for (let i = 6; i < S.length; i++) { const t = i * dt; if (t < (b0 || 0) || t < late || S[i][1] > 1.1 || W.row && S[i][2] > W.ZB) continue; if (f && t >= f.t) break; if (Math.hypot(S[i][0] - m.p.x, S[i][2] - m.p.z) <= spd(m) * .9 * Math.max(0, t - .45) + .45) { f = { m, t, x: S[i][0], z: S[i][2], y: S[i][1] }; break; } } }
       if (!f || wall && f.t >= wall) { if (wall) { N.kind = 'four'; N.end = wall; } else { let m = men[0], bd = 1e9; const e = S[S.length - 1]; for (const q of men) { const d = Math.hypot(q.p.x - e[0], q.p.z - e[2]); if (d < bd) { bd = d; m = q; } } f = { m, t: Math.max(S.length * dt, bd / m.sp + .4), x: e[0], z: e[2], y: BR }; } }
       if (!N.kind) { N.kind = 'field'; N.man = f.m; N.at = f; N.end = f.t; } }
   }
