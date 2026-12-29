@@ -1,5 +1,11 @@
 # बदलाव
 
+## Google Play की तैयारी, ऐप 1.8 (feature/33-play-store)
+
+- ऐप अब Android 16 (API 36) के नियमों पर बनता है; Back बटन Android 16 के नए तरीके से भी चलता है
+- Play Store के लिए साइन की हुई `.aab` फ़ाइल (`android/aab.py`); Chromebook पर भी इंस्टॉल होगा
+- गोपनीयता नीति का पेज: `privacy.html`
+
 ## Android ऐप 1.7 (feature/32-apk-1.7)
 
 - पीछे की बिल्डिंग वाला सुधार और फ़ील्डरों के नए सुधार अब ऐप में भी

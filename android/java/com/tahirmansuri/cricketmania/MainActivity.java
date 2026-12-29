@@ -13,6 +13,8 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
@@ -42,6 +44,7 @@ public class MainActivity extends Activity {
     web.setWebViewClient(new Client());
     setContentView(web);
     hideBars();
+    if (Build.VERSION.SDK_INT >= 33) Back.listen(this);
     web.loadUrl("https://" + HOST + "/index.html");
   }
 
@@ -66,10 +69,25 @@ public class MainActivity extends Activity {
   @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
   /** Back closes what is open in the game; on the start screen it leaves the app. */
-  @Override public void onBackPressed() {
+  @Override public void onBackPressed() { goBack(); }
+
+  void goBack() {
     web.evaluateJavascript("window.appEvent?appEvent('back'):false", new ValueCallback<String>() {
       @Override public void onReceiveValue(String used) { if (!"true".equals(used)) finish(); }
     });
+  }
+
+  /** Android 16 no longer calls onBackPressed; from Android 13 on this listener does the same work. */
+  private static class Back implements OnBackInvokedCallback {
+    private final MainActivity app;
+    Back(MainActivity a) { app = a; }
+    @Override public void onBackInvoked() { app.goBack(); }
+    static void listen(MainActivity a) {
+      try {
+        Object d = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(a);
+        ((OnBackInvokedDispatcher) d).registerOnBackInvokedCallback(0, new Back(a));
+      } catch (Exception e) { /* older Android: onBackPressed is still called */ }
+    }
   }
 
   private static String type(String p) {
