@@ -9,3 +9,4 @@ tools
 voices
 *.md
 docs
+app/*.py

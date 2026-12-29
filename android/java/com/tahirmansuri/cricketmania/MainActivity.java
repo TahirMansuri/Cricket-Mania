@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -16,12 +17,20 @@ import android.webkit.WebViewClient;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.util.Collections;
 
-/** Shows the game, which is packed inside the app, in a full-screen WebView. Nothing is loaded from the internet. */
+/** Shows the game, which is packed inside the app, in a full-screen WebView. The page itself never reaches the internet; Updater fetches newer game files. */
 public class MainActivity extends Activity {
   private static final String HOST = "appassets.androidplatform.net";
+  private static final String SITE = "https://play.cricketmania.workers.dev/";
+  private static final long AGAIN = 6 * 3600 * 1000L;
   private WebView web;
+  private Updater up;
+  private long asked;
+  private volatile boolean asking, ready;
 
   @Override protected void onCreate(Bundle state) {
     super.onCreate(state);
@@ -45,7 +54,46 @@ public class MainActivity extends Activity {
     setContentView(web);
     hideBars();
     if (Build.VERSION.SDK_INT >= 33) Back.listen(this);
+    try {
+      up = new Updater(new File(getNoBackupFilesDir(), "game"), new Updater.Packed() {
+        @Override public InputStream open(String p) throws IOException { return getAssets().open("www/" + p); }
+      }, SITE);
+    } catch (IOException e) { throw new IllegalStateException(e); }
+    load();
+  }
+
+  private void load() {
+    ready = false;
+    up.begin();
+    web.clearCache(true);   // so that nothing of the game before is mixed in
+    web.postDelayed(new Runnable() { @Override public void run() { look(); } }, 60000);   // also when the game does not open: a newer one may
     web.loadUrl("https://" + HOST + "/index.html");
+  }
+
+  /** Looks for a newer game in the background, at the start and then at most every six hours. */
+  private void look() {
+    long t = SystemClock.elapsedRealtime();
+    if (asking || ready || asked != 0 && t - asked < AGAIN) return;
+    asked = t; asking = true;
+    Thread w = new Thread("update") {
+      @Override public void run() { try { ready = up.check(); } finally { asking = false; } }
+    };
+    w.setPriority(Thread.MIN_PRIORITY);
+    w.start();
+  }
+
+  /** Back in the app after leaving it: a newer game that is ready is opened now, but never in the middle of a match. */
+  @Override protected void onRestart() {
+    super.onRestart();
+    if (ready) web.evaluateJavascript("!!window.appEvent&&appEvent('fresh')===true", new ValueCallback<String>() {
+      @Override public void onReceiveValue(String menu) { if (ready && "true".equals(menu)) load(); }
+    });
+  }
+
+  private String version() {
+    String v = "";
+    try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { /* only the number of the game */ }
+    return v + " (" + up.number() + ")";
   }
 
   /** Lets the picture run up to the edge beside a camera hole (the field is newer than the SDK this is compiled with). */
@@ -65,7 +113,7 @@ public class MainActivity extends Activity {
 
   @Override public void onWindowFocusChanged(boolean has) { super.onWindowFocusChanged(has); if (has) hideBars(); }
   @Override protected void onPause() { web.evaluateJavascript("window.appEvent&&appEvent('hide')", null); web.onPause(); super.onPause(); }
-  @Override protected void onResume() { super.onResume(); web.onResume(); web.evaluateJavascript("window.appEvent&&appEvent('show')", null); hideBars(); }
+  @Override protected void onResume() { super.onResume(); web.onResume(); if (asked != 0) look(); web.evaluateJavascript("window.appEvent&&appEvent('show')", null); hideBars(); }
   @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
   /** Back closes what is open in the game; on the start screen it leaves the app. */
@@ -104,7 +152,12 @@ public class MainActivity extends Activity {
       String path = u.getPath() == null || u.getPath().length() < 2 ? "index.html" : u.getPath().substring(1);
       try {
         if (!HOST.equals(u.getHost())) throw new IOException();
-        return new WebResourceResponse(type(path), path.endsWith(".js") || path.endsWith(".html") ? "utf-8" : null, getAssets().open("www/" + path));
+        if (path.equals("opened")) {   // the game tells that it has opened, and gets the version for its "about" page
+          up.opened();
+          runOnUiThread(new Runnable() { @Override public void run() { look(); } });
+          return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(version().getBytes("UTF-8")));
+        }
+        return new WebResourceResponse(type(path), path.endsWith(".js") || path.endsWith(".html") ? "utf-8" : null, 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), up.open(path));
       } catch (IOException e) {
         return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
       }

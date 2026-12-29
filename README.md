@@ -116,7 +116,7 @@ Sixes and wickets come back in **slow motion**.
 
 Just want to play? Open **[play.cricketmania.workers.dev](https://play.cricketmania.workers.dev)** on any phone or computer.
 
-**📱 Android app:** [download the APK](https://github.com/TahirMansuri/Cricket-Mania/raw/apk/cricket-mania.apk) and open it on a phone with Android 7 or newer. It works without internet.
+**📱 Android app:** [download the APK](https://github.com/TahirMansuri/Cricket-Mania/raw/apk/cricket-mania.apk) and open it on a phone with Android 7 or newer. It works without internet, and fetches newer versions of the game from the website by itself.
 
 To run the code on your own computer:
 
@@ -143,6 +143,7 @@ Then open **http://localhost:8000** 🎉
 | 🎙️ `voice-*.js`, `crowd.js` | Commentary and crowd sound |
 | 🎵 `music.js` | Menu music, an original tune |
 | 🤖 `android/` | Builds the Android app |
+| 🔄 `app/` | The game's file list for the Android app. Run `python3 app/bundle.py` before every commit that changes the game |
 | 🛠️ `tools/` | Scripts that made the models and voices. The game does not need them |
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md) (in Hindi).
