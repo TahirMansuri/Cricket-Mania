@@ -26,7 +26,9 @@ const R = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference
 /* ग्राफिक्स: तस्वीर कभी स्क्रीन के अपने बारीक पन से नीचे धुंधली नहीं होती।
    फ़ोन या लैपटॉप धीमा पड़े तो पहले परछाई और घास हल्की होती है, सबसे आख़िर में बारीकी; और हालत सुधरे तो वापस बढ़ती है। */
 const DPR = devicePixelRatio || 1, PR = low ? [Math.min(DPR, 1.6), Math.min(DPR, 1.6), Math.min(DPR, 1.35), Math.min(DPR, 1.15)] : [Math.min(DPR, 1.75), Math.min(DPR, 1.5), Math.min(DPR, 1.25), Math.min(DPR, 1)];
-let gfx = ['auto', 'high', 'lite'].includes(mem('gfx')) ? mem('gfx') : 'auto', tier = gfx === 'lite' ? 3 : 0, pr = PR[tier]; const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .1, 400);
+/* शुरू से हाई HD। जिसने ख़ुद हल्का या ऑटो चुना, उसकी पसंद बनी रहती है; पुराने 'ऑटो' को एक बार हाई पर लाना */
+if (mem('gfxv') !== '2') { if (mem('gfx') === 'auto') mem('gfx', 'high'); mem('gfxv', '2'); }
+let gfx = ['auto', 'high', 'lite'].includes(mem('gfx')) ? mem('gfx') : 'high', tier = gfx === 'lite' ? 3 : 0, pr = PR[tier]; const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .1, 400);
 let tall = false; const size = () => { R.setPixelRatio(pr); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; tall = cam.aspect < .9; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
 const load = p => { $('load').style.setProperty('--p', p + '%'); return new Promise(r => setTimeout(r, 20)); };
 
