@@ -140,6 +140,7 @@ Then open **http://localhost:8000** 🎉
 | 🎮 `game.js` | Rules, shots, bowling, camera, sound and commentary |
 | 🧍 `people.js`, `men.js`, `*.webp` | Players: skeleton, poses, models and clothes |
 | 🏟️ `world.js`, `turf.js`, `maidan.js` | The three grounds |
+| 🌤️ `air.js` | Shared 3D clouds, birds, flags, sun, moon, day and night |
 | 🎙️ `voice-*.js`, `crowd.js` | Commentary and crowd sound |
 | 🎵 `music.js` | Menu music, an original tune |
 | 🤖 `android/` | Builds the Android app |
