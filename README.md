@@ -142,7 +142,7 @@ Then open **http://localhost:8000** 🎉
 | 🏟️ `world.js`, `turf.js`, `maidan.js` | The three grounds |
 | 🌤️ `air.js` | Shared 3D clouds, birds, flags, sun, moon, day and night |
 | 🎙️ `voice-*.js`, `crowd.js` | Commentary and crowd sound |
-| 🎵 `music.js` | Menu music, an original tune |
+| 🎵 `music.js` | Menu music and stadium horns, an original tune played on VSCO 2 CE and VCSL samples (CC0) |
 | 🤖 `android/` | Builds the Android app |
 | 🔄 `app/` | The game's file list for the Android app. Run `python3 app/bundle.py` before every commit that changes the game |
 | 🛠️ `tools/` | Scripts that made the models and voices. The game does not need them |

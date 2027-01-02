@@ -13,3 +13,6 @@ android/build/
 *.idsig
 .wrangler/
 node_modules/
+tools/music/src/
+tools/music/*.wav
+tools/music/*.mp3
