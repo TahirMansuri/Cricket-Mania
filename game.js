@@ -35,7 +35,7 @@ const load = p => { $('load').style.setProperty('--p', p + '%'); return new Prom
 const boot = async () => {
 await load(10); await People.load('', k => $('load').style.setProperty('--p', 10 + k * 40 + '%')); await load(55); // थीम: हर दुनिया अपने ग्रुप में; एक बार बनी तो रखी रहती है, इसलिए दोबारा चुनने पर तुरंत आती है
 const THEMES = { gully: buildWorld, turf: buildTurf, maidan: buildMaidan }, built = {}; let theme = THEMES[mem('theme')] ? mem('theme') : 'gully', W;
-function useTheme(k) { if (!built[k]) { const g = new T.Group(); scene.add(g); built[k] = { g, W: THEMES[k](g, low) }; } for (const n in built) built[n].g.visible = n === k; theme = k; W = built[k].W; scene.fog = built[k].g.fog; W.time(nightOf(k)); }
+function useTheme(k) { if (!built[k]) { const g = new T.Group(); scene.add(g); built[k] = { g, W: THEMES[k](g, low) }; } for (const n in built) built[n].g.visible = n === k; theme = k; W = built[k].W; scene.fog = built[k].g.fog; W.time(nightOf(k)); for (const f of W.signs) f(); }
 // दिन या रात, हर जगह की अपनी याद; टर्फ शुरू से रात में
 const nightOf = k => { const v = mem('time-' + k); return v ? v === 'night' : k === 'turf'; };
 useTheme(theme); await load(72);
